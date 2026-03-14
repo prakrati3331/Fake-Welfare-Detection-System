@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duplicate Detection - Prayatna Fraud Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #333;
+            min-height: 100vh;
+            animation: fadeIn 1s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: slideDown 0.8s ease-out;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            animation: fadeIn 1.2s ease-in;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 15px;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        nav a:hover {
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            background: rgba(255, 215, 0, 0.1);
+        }
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            animation: zoomIn 1s ease-out;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        h1 {
+            color: #333;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+            to { text-shadow: 2px 2px 4px rgba(255,215,0,0.8); }
+        }
+        form {
+            margin-bottom: 20px;
+            animation: fadeInUp 1.5s ease-out;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus, select:focus {
+            border-color: #ff9a9e;
+            box-shadow: 0 0 10px rgba(255, 154, 158, 0.3);
+        }
+        button {
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.3);
+        }
+        button:hover {
+            background: linear-gradient(45deg, #fecfef, #ff9a9e);
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.5);
+            transform: translateY(-2px);
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 2s ease-in;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #fff;
+            animation: fadeIn 2.5s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav><a href="/">Home</a> | <a href="/dashboard">Dashboard</a></nav>
+        <h1>Duplicate Detection</h1>
+        <p>Enter beneficiary details to check for duplicate registrations.</p>
+    </header>
+    <main>
+        <section>
+            <h2>About Duplicate Detection</h2>
+            <p>Duplicate detection identifies potential duplicate entries in the system that could indicate fraudulent applications or data manipulation. Enter the features to analyze for duplicates.</p>
+            <p><strong>Note:</strong> Duplicate detection compares features across the database to find similarities.</p>
+        </section>
+        <form id="duplicateForm">
+            <div class="form-group">
+                <label for="aadhaar_like_id">Aadhaar Like ID:</label>
+                <input type="text" id="aadhaar_like_id" required>
+            </div>
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name">
+            </div>
+            <div class="form-group">
+                <label for="household_id">Household ID:</label>
+                <input type="text" id="household_id" required>
+            </div>
+            <div class="form-group">
+                <label for="phone_number">Phone Number:</label>
+                <input type="text" id="phone_number" required>
+            </div>
+            <div class="form-group">
+                <label for="bank_account">Bank Account:</label>
+                <input type="text" id="bank_account" required>
+            </div>
+            <div class="form-group">
+                <label for="district">District:</label>
+                <input type="text" id="district" value="District_1">
+            </div>
+            <label for="features">Enter Features (JSON):</label>
+            <textarea id="features" placeholder='{"feature1": "value1", "feature2": "value2"}'></textarea>
+            <p>Enter the features to check for potential duplicates in the database.</p>
+            <button type="button" onclick="predict()"><i class="fas fa-clone"></i> Check Duplicate</button>
+        </form>
+        <div id="result"></div>
+    </main>
+    <footer>
+        <p>&copy; 2026 Prayatna Fraud Detection System</p>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            const features = JSON.parse(localStorage.getItem('extractedFeatures'));
+            if (features) {
+                document.getElementById('aadhaar_like_id').value = features.aadhaar_like_id || '';
+                document.getElementById('name').value = features.name || '';
+                document.getElementById('household_id').value = features.household_id || '';
+                document.getElementById('phone_number').value = features.phone_number || '';
+                document.getElementById('bank_account').value = features.bank_account || '';
+                document.getElementById('district').value = features.district || 'District_1';
+            }
+        }
+
+        async function predict() {
+            const data = {
+                aadhaar_like_id: document.getElementById('aadhaar_like_id').value,
+                name: document.getElementById('name').value,
+                household_id: document.getElementById('household_id').value,
+                phone_number: document.getElementById('phone_number').value,
+                bank_account: document.getElementById('bank_account').value,
+                district: document.getElementById('district').value
+            };
+            try {
+                const response = await fetch('/duplicate/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                window.result = result;
+                if (result.error) {
+                    document.getElementById('result').innerHTML = '<p>Error: ' + result.error + '</p>';
+                } else {
+                    let html = '<h2>Prediction</h2><p>' + result.prediction + '</p>';
+                    if (result.prediction === 'Duplicate Detected') {
+                        html += '<h2>Duplicate Risk</h2><p>' + result.duplicate_risk + '%</p>';
+                    } else {
+                        html += '<h2>Confidence Genuine</h2><p>' + result.confidence_genuine + '%</p>';
+                    }
+                    html += '<h2>Details</h2><ul>';
+                    if (result.details && Array.isArray(result.details)) {
+                        result.details.forEach(detail => {
+                            html += '<li>' + detail + '</li>';
+                        });
+                    }
+                    html += '</ul>';
+                    html += '<button onclick="goToAgentic()">Proceed to Agentic Reasoning</button>';
+                    document.getElementById('result').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<p>Error: ' + error.message + '</p>';
+            }
+        }
+
+        function goToAgentic() {
+            localStorage.setItem('agentic_case_data', JSON.stringify(window.result));
+            window.location.href = '/agentic';
+        }
+
+        function generateReport() {
+            fetch('/generate-report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(window.result)
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'fraud_report.pdf';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            })
+            .catch(error => console.error('Error generating report:', error));
+        }
+    </script>
+</body>
+</html>
